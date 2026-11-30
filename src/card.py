@@ -16,41 +16,41 @@ CSS = """\
   body {
     width: 700px; padding: 18px 20px 14px;
     font: 13px/1 -apple-system, "SF Pro Text", sans-serif;
-    color: #c8ccca; -webkit-font-smoothing: antialiased;
+    color: #f3d9cf; -webkit-font-smoothing: antialiased;
   }
   .cols { display: grid; grid-template-columns: 286px 1fr; column-gap: 28px; }
-  .cols > div + div { border-left: 1px solid #232826; padding-left: 28px; }
+  .cols > div + div { border-left: 1px solid #2e2125; padding-left: 28px; }
   h2 {
     font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
-    color: #7f9186; margin: 0 0 8px;
+    color: #ff8fab; margin: 0 0 8px;
   }
   section + section { margin-top: 16px; }
   .row { display: flex; align-items: center; justify-content: space-between; height: 26px; }
   .keys { display: flex; gap: 4px; }
   kbd {
-    font: 500 12px/1 -apple-system, sans-serif; color: #e3ece1;
+    font: 500 12px/1 -apple-system, sans-serif; color: #ffe6da;
     min-width: 22px; height: 22px; padding: 0 6px;
     display: inline-flex; align-items: center; justify-content: center;
-    background: #1c211f; border: 1px solid #303633; border-bottom-color: #3b423e;
+    background: #241a1c; border: 1px solid #3b2a2f; border-bottom-color: #4a333a;
     border-radius: 5px;
   }
   .ws { display: flex; align-items: center; height: 26px; }
   .n {
     width: 20px; height: 20px; border-radius: 5px; margin-right: 10px;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 600; color: #e3ece1; background: #35463d;
+    font-size: 11px; font-weight: 600; color: #2a1206; background: #ff7a45;
   }
-  .n.temp { background: transparent; border: 1px dashed #4a5a51; color: #aab9af; }
-  .name { width: 84px; font-weight: 500; color: #edf1e9; }
-  .what { color: #8b938f; font-size: 12px; }
+  .n.temp { background: transparent; border: 1px dashed #6a4a50; color: #d2b3ab; }
+  .name { width: 84px; font-weight: 500; color: #fff1e8; }
+  .what { color: #b39089; font-size: 12px; }
   .apps { display: grid; grid-template-columns: 1fr 1fr; }
   .app { display: flex; align-items: center; height: 26px; }
   .app .keys { margin-right: 10px; }
-  .notes { margin-top: 14px; font-size: 11.5px; line-height: 1.55; color: #8b938f; }
-  .notes b { font-weight: 500; color: #aab9af; }
+  .notes { margin-top: 14px; font-size: 11.5px; line-height: 1.55; color: #b39089; }
+  .notes b { font-weight: 500; color: #d2b3ab; }
   footer {
-    margin-top: 14px; padding-top: 10px; border-top: 1px solid #232826;
-    display: flex; justify-content: space-between; font-size: 11px; color: #6f7773;
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid #2e2125;
+    display: flex; justify-content: space-between; font-size: 11px; color: #8c6c66;
   }
   footer span + span { margin-left: 14px; }
 """

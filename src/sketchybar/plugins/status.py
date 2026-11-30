@@ -26,7 +26,7 @@ def battery():
     ac = "'AC Power'" in text
     charging = state == "charging"
     symbol = "􀛪" if charging else "􀛨"
-    color = "0xffed9c93" if percent <= 10 else "0xffe7c58c" if percent <= 20 else "0xffb8d0bb" if charging else "0xffc8ccca"
+    color = "0xffff4f7b" if percent <= 10 else "0xffffb547" if percent <= 20 else "0xffff7a45" if charging else "0xfff3d9cf"
     remaining = text.split(";", 2)[-1].split("present:")[0].strip()
     detail = "Power adapter connected" if ac else "Running on battery"
     update("--set", "battery", "drawing=on", f"label={percent}%", f"label.color={color}",
@@ -68,7 +68,7 @@ def connectivity():
     physical = [name for name in interfaces if not name.startswith(("utun", "lo", "awdl", "llw"))]
     label = "Offline"
     icon = "􀋦"
-    color = "0xffe7c58c"
+    color = "0xffffb547"
     if physical:
         ports = read("/usr/sbin/networksetup", "-listallhardwareports")
         wifi = [block.split("Device: ", 1)[1].splitlines()[0]
@@ -76,7 +76,7 @@ def connectivity():
         wireless = any(name in wifi for name in physical)
         label = "Wi-Fi" if wireless else "Wired"
         icon = "􀙇" if wireless else "􀤆"
-        color = "0xffc8ccca"
+        color = "0xfff3d9cf"
     update("--set", "connectivity", f"label={label}", f"icon={icon}",
            f"label.color={color}", f"icon.color={color}")
 

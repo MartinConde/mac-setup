@@ -19,7 +19,7 @@ func write(_ rep: NSBitmapImageRep, _ name: String) throws {
 
 // The outer bar ends follow the screen corner; r rounds the inner corners, 0 leaves them square.
 func cornerShape(_ c: CGContext, width w: CGFloat, radius r: CGFloat) {
-    c.setFillColor(CGColor(srgbRed: 17/255, green: 19/255, blue: 21/255, alpha: 1))
+    c.setFillColor(CGColor(srgbRed: 26/255, green: 20/255, blue: 22/255, alpha: 1))
     c.move(to: CGPoint(x: 8, y: 0))
     c.addLine(to: CGPoint(x: w - r, y: 0))
     if r > 0 { c.addArc(tangent1End: CGPoint(x: w, y: 0), tangent2End: CGPoint(x: w, y: r), radius: r) }
@@ -45,7 +45,7 @@ try write(edge, "edge-right.png")
 
 // Left end of the bar: the Menus button, with an SF Symbol in the bar's icon colour.
 let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
-    .applying(NSImage.SymbolConfiguration(paletteColors: [NSColor(srgbRed: 200/255, green: 204/255, blue: 202/255, alpha: 1)]))
+    .applying(NSImage.SymbolConfiguration(paletteColors: [NSColor(srgbRed: 243/255, green: 217/255, blue: 207/255, alpha: 1)]))
 let symbol = NSImage(systemSymbolName: "line.3.horizontal", accessibilityDescription: nil)!.withSymbolConfiguration(config)!
 let menus = bitmap(64, 64)
 NSGraphicsContext.saveGraphicsState()

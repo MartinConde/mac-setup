@@ -31,7 +31,7 @@ ACTIONS = {
     "game-mode": "exec-and-forget ~/.config/sketchybar/plugins/game_mode.sh",
 }
 THAW_ITEM = """sketchybar --add item status_drawer right \\
-  --set status_drawer label="•••" label.color=0xffb8d0bb updates=off \\
+  --set status_drawer label="•••" label.color=0xffff6b9a updates=off \\
     label.padding_left=10 label.padding_right=5 \\
     click_script="/opt/homebrew/bin/sketchybar --animate sin 8 --set status_drawer label.y_offset=2 label.y_offset=0; /usr/bin/open -g 'thaw://toggle-hidden'\""""
 

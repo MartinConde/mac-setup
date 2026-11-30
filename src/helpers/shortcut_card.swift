@@ -40,8 +40,8 @@ final class Card: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         panel.hasShadow = true
         let box = NSView()
         box.wantsLayer = true
-        box.layer!.backgroundColor = CGColor(red: 0x11/255, green: 0x13/255, blue: 0x15/255, alpha: 1)
-        box.layer!.borderColor = CGColor(red: 0x29/255, green: 0x2d/255, blue: 0x2b/255, alpha: 1)
+        box.layer!.backgroundColor = CGColor(srgbRed: 0x1a/255, green: 0x14/255, blue: 0x16/255, alpha: 1)
+        box.layer!.borderColor = CGColor(srgbRed: 0x33/255, green: 0x25/255, blue: 0x2a/255, alpha: 1)
         box.layer!.borderWidth = 1
         box.layer!.cornerRadius = 9
         box.layer!.masksToBounds = true

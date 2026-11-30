@@ -28,17 +28,17 @@ $sid
       ;;
   esac
   background=off
-  color=0xffaab9af
-  fill=0xff35463d
+  color=0xffd2b3ab
+  fill=0xff3b2630
   case "
 $visible
 " in *"
 $sid
-"*) background=on; color=0xffe3ece1 ;; esac
+"*) background=on; color=0xffffe6da ;; esac
   if [ "$sid" = "$focused" ]; then
     background=on
-    color=0xff18251d
-    fill=0xffb8d0bb
+    color=0xff2a1206
+    fill=0xffff7a45
   fi
   set -- "$@" --set "space.$sid" "display=$display" "drawing=$drawing" \
     "background.color=$fill" "background.drawing=$background" "label.color=$color" "icon.color=$color"
