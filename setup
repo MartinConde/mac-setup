@@ -1,0 +1,281 @@
+#!/opt/homebrew/bin/python3
+"""Turn profile.toml into an AeroSpace + SketchyBar setup.
+
+  ./setup build   write build/aerospace.toml and build/sketchybar/
+  ./setup apply   build, install into ~/.aerospace.toml and ~/.config/sketchybar, reload
+"""
+import json
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+BUILD = ROOT / "build"
+sys.path.insert(0, str(SRC))
+import btt  # noqa: E402
+import card  # noqa: E402
+
+# game_mode.sh swaps these two strings in the tagged lines, so both files must use the same text.
+EXTERNAL = "['^(?!.*(built-in|color lcd)).*$', 'main']"
+BUILTIN = "['built-in|color lcd', 'main']"
+MARK = "  # game mode: MacBook"
+DIRS = ("left", "down", "up", "right")
+ACTIONS = {
+    "shortcut-card": 'exec-and-forget "$HOME/.config/sketchybar/helpers/shortcut_card" "$HOME/.config/sketchybar/card.html"',
+    "native-menu": "exec-and-forget ~/.config/sketchybar/helpers/native_menu toggle",
+    "game-mode": "exec-and-forget ~/.config/sketchybar/plugins/game_mode.sh",
+}
+THAW_ITEM = """sketchybar --add item status_drawer right \\
+  --set status_drawer label="•••" label.color=0xffb8d0bb updates=off \\
+    label.padding_left=10 label.padding_right=5 \\
+    click_script="/opt/homebrew/bin/sketchybar --animate sin 8 --set status_drawer label.y_offset=2 label.y_offset=0; /usr/bin/open -g 'thaw://toggle-hidden'\""""
+
+_bundle_ids = {}
+
+
+def bundle_id(name):
+    if name not in _bundle_ids:
+        try:
+            out = subprocess.run(["osascript", "-e", f'id of app "{name}"'],
+                                 capture_output=True, text=True, timeout=15)
+            _bundle_ids[name] = out.stdout.strip() if out.returncode == 0 else None
+        except subprocess.TimeoutExpired:
+            _bundle_ids[name] = None
+        if not _bundle_ids[name]:
+            print(f"warning: app not found, skipped: {name}", file=sys.stderr)
+    return _bundle_ids[name]
+
+
+def bundle_ids(names):
+    return [b for b in map(bundle_id, names) if b]
+
+
+def q(value):
+    """TOML string; literal quotes keep regex backslashes as written."""
+    if "'" not in value and "\n" not in value:
+        return f"'{value}'"
+    return json.dumps(value)
+
+
+def qlist(values):
+    return "[" + ", ".join(map(q, values)) + "]"
+
+
+def fill(text, values):
+    """Replace @@NAME@@ markers; a marker alone on a line becomes indented lines, or nothing."""
+    out = []
+    for line in text.splitlines(keepends=True):
+        stripped = line.strip()
+        if stripped.startswith("@@") and stripped.endswith("@@") and stripped.count("@@") == 2:
+            indent = line[:len(line) - len(line.lstrip())]
+            value = values[stripped[2:-2]]
+            out += [indent + v + "\n" for v in value.splitlines()] if value else []
+            continue
+        for name, value in values.items():
+            line = line.replace(f"@@{name}@@", value)
+        out.append(line)
+    text = "".join(out)
+    assert "@@" not in text, text[text.index("@@") - 40:text.index("@@") + 40]
+    return text
+
+
+def load(path):
+    with open(path, "rb") as f:
+        profile = tomllib.load(f)
+    keys = [w["key"] for w in profile["workspace"]]
+    game = profile.get("game_mode")
+    if game and game["workspace"] not in keys:
+        sys.exit(f"[game_mode] workspace {game['workspace']} is not a workspace")
+    chat = profile.get("chat_layout")
+    if chat and (chat["workspace"] not in keys or len(chat["apps"]) != 3):
+        sys.exit("[chat_layout] needs an existing workspace and exactly three apps")
+    return profile
+
+
+def shortcuts(profile):
+    """Expand {n} and {dir}; returns each shortcut with its bindings and the workspace keys it covers."""
+    keys = [w["key"] for w in profile["workspace"]]
+    game = profile.get("game_mode", {}).get("workspace")
+    rows = []
+    for s in profile["shortcut"]:
+        action = s.get("action")
+        if action == "game-mode" and not game:
+            continue
+        command = ACTIONS[action] if action else s["run"]
+        bindings, covered = [], []
+        if "{n}" in s["keys"]:
+            for k in keys:
+                # The game workspace is entered through game mode, which also moves the displays.
+                if k == game and command.split()[0] == "workspace":
+                    continue
+                bindings.append((s["keys"].replace("{n}", k), command.replace("{n}", k)))
+                covered.append(k)
+        elif "{dir}" in s["keys"]:
+            bindings = [(s["keys"].replace("{dir}", d), command.replace("{dir}", d)) for d in DIRS]
+        else:
+            bindings = [(s["keys"], command)]
+        rows.append({**s, "bindings": bindings, "covered": covered})
+    return rows
+
+
+def aerospace(profile, rows):
+    workspaces = profile["workspace"]
+    game = profile.get("game_mode")
+    lines = [
+        "# Generated by ./setup from profile.toml. Edit the profile, not this file.",
+        "config-version = 2",
+        "start-at-login = true",
+        f"persistent-workspaces = {qlist([w['key'] for w in workspaces if not w.get('when_used')])}",
+        "default-root-container-layout = 'tiles'",
+        "default-root-container-orientation = 'auto'",
+        "exec-on-workspace-change = ['/bin/sh', '-c', '/opt/homebrew/bin/sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE']",
+        "",
+        "# Name matching avoids depending on changing monitor numbers or the macOS main display.",
+        "[workspace-to-monitor-force-assignment]",
+    ]
+    if game:
+        lines.append("# game_mode.sh rewrites the tagged lines so only the game workspace stays external.")
+    for w in workspaces:
+        external = w.get("display") == "external"
+        mark = MARK if game and external and w["key"] != game["workspace"] else ""
+        lines.append(f"{w['key']} = {EXTERNAL if external else BUILTIN}{mark}")
+    lines += [
+        "",
+        "[gaps]",
+        "inner.horizontal = 8",
+        "inner.vertical = 8",
+        "outer.left = 8",
+        "outer.right = 8",
+        "outer.bottom = 8",
+        "# macOS already reserves the notch area; add bar clearance on other displays.",
+        "outer.top = [{ monitor.'built-in|color lcd' = 0 }, 40]",
+        "",
+        "[mode.main.binding]",
+    ]
+    for r in rows:
+        lines.append(f"# {r['label']}")
+        lines += [f"{k} = {q(c)}" for k, c in r["bindings"]]
+
+    def rule(condition, run):
+        lines.extend(["", "[[on-window-detected]]", condition,
+                      f"run = {qlist(run) if isinstance(run, list) else q(run)}"])
+
+    def app_is(test):
+        return "if = " + q("test %{app-bundle-id} " + test)
+
+    for w in workspaces:
+        for b in bundle_ids(w.get("apps", [])):
+            rule(app_is(f"= {b}"), f"move-node-to-workspace {w['key']}")
+    for b in bundle_ids(profile.get("floating", [])):
+        rule(app_is(f"= {b}"), "layout floating")
+    if game:
+        g = game["workspace"]
+        # Launchers come first so their client windows are not fullscreened.
+        for pattern in game.get("launchers", []):
+            rule(app_is(f'~= "{pattern}"'), f"move-node-to-workspace {g}")
+        for b in game.get("games", []):
+            rule(app_is(f"= {b}"), [f"move-node-to-workspace {g}", "fullscreen on --no-outer-gaps"])
+        rule(f"if.workspace = {q(g)}", "fullscreen on --no-outer-gaps")
+    return "\n".join(lines) + "\n"
+
+
+def sketchybar(profile, out):
+    workspaces = profile["workspace"]
+    keys = [w["key"] for w in workspaces]
+    when_used = [w["key"] for w in workspaces if w.get("when_used")]
+    game = profile.get("game_mode")
+    chat = profile.get("chat_layout")
+    thaw = "thaw" in profile
+    plugins = SRC / "sketchybar" / "plugins"
+    (out / "plugins").mkdir(parents=True)
+
+    (out / "sketchybarrc").write_text(fill((SRC / "sketchybar" / "sketchybarrc").read_text(), {
+        "KEYS": " ".join(keys),
+        "TITLES": "\n".join(f"{w['key']}) title={shlex.quote(w['name'])} ;;" for w in workspaces),
+        "WHEN_USED_OFF": f'case "$sid" in {"|".join(when_used)}) drawing=off ;; esac' if when_used else "",
+        "GAME_CLICK": f'[ "$sid" = {game["workspace"]} ] && click="$CONFIG_DIR/plugins/game_mode.sh on"' if game else "",
+        "THAW_ITEM": THAW_ITEM if thaw else "",
+        "THAW_MEMBER": " status_drawer" if thaw else "",
+    }))
+    chat_ids = bundle_ids(chat["apps"]) if chat else []
+    if chat and len(chat_ids) != 3:
+        print("warning: [chat_layout] skipped, not all three apps were found", file=sys.stderr)
+        chat = None
+    (out / "plugins" / "workspace.sh").write_text(fill((plugins / "workspace.sh").read_text(), {
+        "KEYS": " ".join(keys),
+        "WHEN_USED": " ".join(when_used),
+        "CHAT_LAYOUT": "# Keep the chat layout in order on display or app-window changes.\n"
+                       '/opt/homebrew/bin/python3 "$HOME/.config/sketchybar/plugins/chat_layout.py"' if chat else "",
+    }))
+    if game:
+        g = game["workspace"]
+        marked = [w["key"] for w in workspaces if w.get("display") == "external" and w["key"] != g] or [g]
+        builtin = [w["key"] for w in workspaces if w.get("display") != "external"] or [keys[0]]
+        (out / "plugins" / "game_mode.sh").write_text(fill((plugins / "game_mode.sh").read_text(), {
+            "EXTERNAL": EXTERNAL.replace("$", "\\$"),
+            "BUILTIN": BUILTIN,
+            "MARKED": marked[0],
+            "GAME": g,
+            "FIRST": next(k for k in keys if k != g),
+            "BUILTIN_KEYS": "|".join(builtin),
+            "BUILTIN_FIRST": builtin[0],
+        }))
+    if chat:
+        (out / "plugins" / "chat_layout.py").write_text(fill((plugins / "chat_layout.py").read_text(), {
+            "WORKSPACE": chat["workspace"],
+            "APPS": ", ".join(json.dumps(b) for b in chat_ids),
+        }))
+    shutil.copy(plugins / "status.py", out / "plugins")
+    shutil.copy(plugins / "clock.sh", out / "plugins")
+    for f in [out / "sketchybarrc", *(out / "plugins").iterdir()]:
+        f.chmod(0o755)
+    (out / "labels.json").write_text(json.dumps({w["key"]: w["name"] for w in workspaces}, ensure_ascii=False, indent=1) + "\n")
+
+
+def build(profile):
+    if BUILD.exists():
+        shutil.rmtree(BUILD)
+    BUILD.mkdir()
+    rows = shortcuts(profile)
+    (BUILD / "aerospace.toml").write_text(aerospace(profile, rows))
+    sketchybar(profile, BUILD / "sketchybar")
+    (BUILD / "sketchybar" / "card.html").write_text(card.render(profile, rows, bundle_id))
+    print(f"built {BUILD}")
+
+
+def apply(profile):
+    build(profile)
+    out = BUILD / "sketchybar"
+    subprocess.run([str(SRC / "helpers" / "build.sh"), str(out / "helpers")], check=True)
+    subprocess.run([str(out / "helpers" / "bar_images"), str(out / "assets"), str(out / "labels.json")], check=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    home = Path.home()
+    aerospace_toml, config = home / ".aerospace.toml", home / ".config" / "sketchybar"
+    if aerospace_toml.exists():
+        shutil.copy2(aerospace_toml, f"{aerospace_toml}.backup-{stamp}")
+    if config.exists():
+        # Move rather than copy over, so files the build no longer makes do not linger.
+        config.rename(f"{config}.backup-{stamp}")
+        print(f"backed up to {config}.backup-{stamp}")
+    shutil.copy(BUILD / "aerospace.toml", aerospace_toml)
+    shutil.copytree(out, config, symlinks=True)
+    subprocess.run(["/opt/homebrew/bin/aerospace", "reload-config"], check=True)
+    subprocess.run(["/opt/homebrew/bin/sketchybar", "--reload"], check=True)
+    if "bettertouchtool" in profile:
+        btt.apply(profile["bettertouchtool"], bundle_id)
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in ("build", "apply"):
+        sys.exit(__doc__.strip())
+    profile = load(ROOT / "profile.toml")
+    {"build": build, "apply": apply}[sys.argv[1]](profile)
+
+
+if __name__ == "__main__":
+    main()

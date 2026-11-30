@@ -1,0 +1,125 @@
+#!/bin/sh
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+CONFIG_DIR="${CONFIG_DIR:-$HOME/.config/sketchybar}"
+# Transparent canvas; bracket backgrounds form independent floating surfaces.
+sketchybar --bar position=top height=38 notch_display_height=38 notch_offset=0 display=all \
+  color=0x00000000 padding_left=3 padding_right=3 topmost=window hidden=off shadow=off \
+  font_smoothing=on
+sketchybar --default icon.drawing=off label.font="SF Pro:Medium:12.0" \
+  label.color=0xffc8ccca label.padding_left=10 label.padding_right=10 \
+  padding_left=4 padding_right=4 background.drawing=off \
+  background.height=24 background.corner_radius=5 background.color=0xff303733 background.drawing=off
+sketchybar --add event aerospace_workspace_change
+# Curve pieces preserve equal 3pt side / top gaps and overlap the body by 12pt.
+sketchybar --add item workspace_edge left \
+  --set workspace_edge width=12 padding_left=0 padding_right=0 label.drawing=off \
+    updates=off background.drawing=on background.height=32 background.color=0x00000000 \
+    background.image="$CONFIG_DIR/assets/edge-left.png" background.image.scale=0.5
+for sid in @@KEYS@@; do
+  case "$sid" in
+    @@TITLES@@
+  esac
+  drawing=on
+  @@WHEN_USED_OFF@@
+  click="/opt/homebrew/bin/aerospace workspace $sid"
+  @@GAME_CLICK@@
+  sketchybar --add item "space.$sid" left \
+    --set "space.$sid" icon.drawing=on icon="$sid" icon.font="SF Pro:Semibold:11.0" \
+      icon.color=0xff91a397 icon.padding_left=10 icon.padding_right=0 \
+      label="$title" label.padding_left=6 label.padding_right=10 drawing="$drawing" \
+      click_script="$click" updates=off \
+      background.image="$CONFIG_DIR/assets/workspace-first-$sid-active.png" \
+      background.image.scale=0.5 background.image.drawing=off
+
+ done
+sketchybar --add bracket workspace_island '/space\..*/' \
+  --set workspace_island background.drawing=on background.color=0xff111315 \
+    background.height=32 background.corner_radius=9 background.border_width=0 \
+    background.border_color=0xff292d2b background.padding_left=4 background.padding_right=4 \
+    background.shadow.drawing=off
+# One updater keeps display associations and both visible workspace highlights in sync.
+# Periodic refresh also handles monitor hotplug and manual workspace movement.
+sketchybar --add item workspace_sync left \
+  --set workspace_sync drawing=off updates=on update_freq=5 \
+    script="\"$CONFIG_DIR/plugins/workspace.sh\"" \
+  --subscribe workspace_sync aerospace_workspace_change display_change space_change space_windows_change system_woke
+sketchybar --add item app_gap left \
+  --set app_gap width=16 label.drawing=off updates=off
+sketchybar --add item app_menus left \
+  --set app_menus label="Menus" label.padding_left=14 label.padding_right=14 updates=off \
+    background.drawing=on background.color=0xff111315 background.height=32 \
+    background.corner_radius=9 \
+    click_script="/usr/bin/open -g \"$CONFIG_DIR/helpers/SketchyBar Menus.app\""
+# Right-side items are added from the outside edge inward.
+sketchybar --add item clock_edge right \
+  --set clock_edge width=12 padding_left=0 padding_right=0 label.drawing=off \
+    updates=off background.drawing=on background.height=32 background.color=0x00000000 \
+    background.image="$CONFIG_DIR/assets/edge-right.png" background.image.scale=0.5
+sketchybar --add item clock right \
+  --set clock update_freq=30 label.color=0xffedf1e9 label.font="SF Pro:Medium:12.0" \
+    padding_left=5 padding_right=4 label.padding_left=10 label.padding_right=10 script="\"$CONFIG_DIR/plugins/clock.sh\"" \
+  --subscribe clock system_woke
+sketchybar --add item shortcuts right \
+  --set shortcuts label="?" label.font="SF Pro:Medium:12.0" label.color=0xffc8ccca \
+    label.width=22 label.align=center label.padding_left=0 label.padding_right=0 padding_left=5 padding_right=5 \
+    background.drawing=off \
+    click_script="\"$CONFIG_DIR/helpers/shortcut_card\" \"$CONFIG_DIR/card.html\" &" \
+    script="\"$CONFIG_DIR/helpers/shortcut_card\" close" \
+  --subscribe shortcuts aerospace_workspace_change system_will_sleep
+sketchybar --add bracket clock_island clock shortcuts \
+  --set clock_island background.drawing=on background.color=0xff111315 \
+    background.height=32 background.corner_radius=9 background.border_width=0 \
+    background.border_color=0xff292d2b background.padding_left=4 background.padding_right=4
+sketchybar --add item status_gap right \
+  --set status_gap width=12 label.drawing=off updates=off
+sketchybar --add item battery right \
+  --set battery label="—" update_freq=60 label.color=0xffb8d0bb label.width=dynamic label.align=left \
+    label.padding_left=6 label.padding_right=10 icon.drawing=on icon="􀛨" icon.color=0xffc8ccca icon.font="SF Pro:Regular:13.0" icon.width=dynamic icon.padding_left=4 icon.padding_right=0 \
+    script="/opt/homebrew/bin/python3 \"$CONFIG_DIR/plugins/status.py\"" \
+    click_script="/opt/homebrew/bin/sketchybar --set battery popup.drawing=toggle" \
+    popup.align=right popup.height=30 popup.y_offset=7 \
+    popup.background.color=0xff111315 popup.background.border_color=0xff292d2b \
+    popup.background.border_width=1 popup.background.corner_radius=9 \
+  --subscribe battery power_source_change system_woke aerospace_workspace_change system_will_sleep
+for row in title state time; do
+  sketchybar --add item "battery.$row" popup.battery \
+    --set "battery.$row" label="Battery" label.width=280 label.padding_left=14 label.padding_right=14
+ done
+sketchybar --set battery.title label.font="SF Pro:Semibold:13.0" label.color=0xffedf1e9
+sketchybar --add item volume right \
+  --set volume label="—" label.width=dynamic label.align=left label.padding_left=6 label.padding_right=10 \
+    icon.drawing=on icon="􀊩" icon.color=0xffc8ccca icon.font="SF Pro:Regular:13.0" icon.width=dynamic icon.padding_left=4 icon.padding_right=0 update_freq=60 \
+    script="/opt/homebrew/bin/python3 \"$CONFIG_DIR/plugins/status.py\"" \
+    click_script="/opt/homebrew/bin/sketchybar --set volume popup.drawing=toggle" \
+    popup.align=right popup.height=34 popup.y_offset=7 \
+    popup.background.color=0xff111315 popup.background.border_color=0xff292d2b \
+    popup.background.border_width=1 popup.background.corner_radius=9 \
+  --subscribe volume volume_change system_woke aerospace_workspace_change system_will_sleep
+sketchybar --add slider volume.level popup.volume 160 \
+  --set volume.level label.drawing=off padding_left=16 padding_right=16 \
+    slider.highlight_color=0xffb8d0bb slider.background.color=0xff46534c \
+    slider.background.height=5 slider.background.corner_radius=3 \
+    slider.knob="●" slider.knob.color=0xffedf1e9 slider.knob.font="SF Pro:Regular:13.0" \
+    script="/opt/homebrew/bin/python3 \"$CONFIG_DIR/plugins/status.py\"" \
+  --subscribe volume.level mouse.clicked
+sketchybar --add item volume.mute popup.volume \
+  --set volume.mute label="Toggle mute" label.width=160 label.align=center \
+    click_script="/opt/homebrew/bin/python3 \"$CONFIG_DIR/plugins/status.py\" mute"
+sketchybar --add item connectivity right \
+  --set connectivity label="—" label.width=dynamic label.align=left label.padding_left=6 label.padding_right=10 \
+    icon.drawing=on icon="􀙇" icon.font="SF Pro:Regular:13.0" icon.width=dynamic \
+    icon.color=0xffc8ccca icon.padding_left=8 icon.padding_right=0 update_freq=30 \
+    script="/opt/homebrew/bin/python3 \"$CONFIG_DIR/plugins/status.py\"" \
+    click_script="/usr/bin/open 'x-apple.systempreferences:com.apple.Network-Settings.extension'" \
+  --subscribe connectivity system_woke
+@@THAW_ITEM@@
+sketchybar --add bracket system_island battery volume connectivity@@THAW_MEMBER@@ \
+  --set system_island background.drawing=on background.color=0xff111315 \
+    background.height=32 background.corner_radius=9 background.border_width=0 \
+    background.border_color=0xff292d2b background.padding_left=5 background.padding_right=5
+
+sketchybar --update
+
+# Keep the native menu hidden until explicitly enabled with Control+Option+M.
+/usr/bin/nohup "$CONFIG_DIR/helpers/native_menu" \
+  >>"$CONFIG_DIR/helpers/native_menu.log" 2>&1 </dev/null &
