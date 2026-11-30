@@ -1,0 +1,172 @@
+# One file describes the whole setup. Edit it, then run ./setup apply.
+# Apps are written by name, as shown in /Applications.
+
+# Windows of these apps float instead of tiling.
+floating = ["Calculator", "System Settings", "Bitwarden", "Proton Pass", "Proton Authenticator"]
+
+# Workspaces, in bar order.
+#   note       shown on the shortcut card
+#   apps       windows of these apps open on this workspace
+#   when_used  show in the bar only while the workspace has windows
+#   display    "external" moves the workspace to an external display when one is connected
+[[workspace]]
+key = "1"
+name = "Code"
+note = "Zed, Herdr"
+display = "external"
+
+[[workspace]]
+key = "2"
+name = "Web"
+note = "Everyday browsing"
+
+[[workspace]]
+key = "3"
+name = "Chat / Mail"
+note = "Proton Mail, Mail, WhatsApp"
+apps = ["Mail", "Proton Mail", "WhatsApp"]
+display = "external"
+
+[[workspace]]
+key = "4"
+name = "Test"
+note = "Browser comparisons"
+when_used = true
+display = "external"
+
+[[workspace]]
+key = "5"
+name = "Utils"
+note = "Everything else"
+
+[[workspace]]
+key = "6"
+name = "Meet"
+note = "Call, project window, notes"
+when_used = true
+display = "external"
+
+[[workspace]]
+key = "7"
+name = "Game"
+note = "Steam and games, fullscreen"
+when_used = true
+display = "external"
+
+# Keyboard shortcuts. Each one becomes an AeroSpace binding and a row on the shortcut card.
+#   keys    AeroSpace notation. {n} repeats the shortcut for every workspace, {dir} for left/down/up/right.
+#   run     an AeroSpace command, or
+#   action  "shortcut-card", "native-menu" or "game-mode"
+[[shortcut]]
+group = "Workspaces"
+label = "Go to workspace"
+keys = "alt-{n}"
+run = "workspace {n}"
+
+[[shortcut]]
+group = "Workspaces"
+label = "Last workspace"
+keys = "alt-tab"
+run = "workspace-back-and-forth"
+
+[[shortcut]]
+group = "Workspaces"
+label = "Send window"
+keys = "alt-shift-{n}"
+run = "move-node-to-workspace {n}"
+
+[[shortcut]]
+group = "Workspaces"
+label = "Send window and follow"
+keys = "alt-ctrl-{n}"
+run = "move-node-to-workspace --focus-follows-window {n}"
+
+[[shortcut]]
+group = "Windows"
+label = "Focus neighbour"
+keys = "alt-{dir}"
+run = "focus {dir}"
+
+[[shortcut]]
+group = "Windows"
+label = "Move window"
+keys = "alt-shift-{dir}"
+run = "move {dir}"
+
+[[shortcut]]
+group = "Windows"
+label = "Shrink window"
+keys = "alt-minus"
+run = "resize smart -50"
+
+[[shortcut]]
+group = "Windows"
+label = "Grow window"
+keys = "alt-equal"
+run = "resize smart +50"
+
+[[shortcut]]
+group = "Windows"
+label = "Fullscreen on / off"
+keys = "alt-f"
+run = "fullscreen"
+
+[[shortcut]]
+group = "Windows"
+label = "Tiles / accordion"
+keys = "alt-a"
+run = "layout tiles accordion"
+
+[[shortcut]]
+group = "Windows"
+label = "Float / tile"
+keys = "alt-shift-space"
+run = "layout floating tiling"
+
+[[shortcut]]
+group = "System"
+label = "This card"
+keys = "alt-slash"
+action = "shortcut-card"
+
+[[shortcut]]
+group = "System"
+label = "Native menu bar"
+keys = "ctrl-alt-m"
+action = "native-menu"
+
+[[shortcut]]
+group = "System"
+label = "Game mode"
+keys = "alt-g"
+action = "game-mode"
+
+[[shortcut]]
+group = "System"
+label = "Next display"
+keys = "alt-shift-tab"
+run = "focus-monitor --wrap-around next"
+
+# Optional. Adds the "•••" button that shows hidden menu bar icons. Needs Thaw.
+[thaw]
+
+# Optional. Needs BetterTouchTool.
+#   swipe     three-finger swipe left / right goes to the next / previous workspace
+#   app_keys  hold Caps Lock and press the letter to jump to the app
+[bettertouchtool]
+swipe = true
+app_keys = { z = "Zed", h = "Herdr", b = "Search", m = "Proton Mail", w = "WhatsApp" }
+
+# Optional. One workspace keeps the external display for games; the others move to the built-in one.
+#   launchers  bundle-id patterns that open on the workspace
+#   games      bundle ids that open there fullscreen
+[game_mode]
+workspace = "7"
+launchers = ['^com\.valvesoftware\.steam']
+games = ["com.cdprojektred.cyberpunk.steam"]
+
+# Optional. Keeps three apps in a fixed left-to-right order on one workspace.
+# On the built-in display the first two stack.
+[chat_layout]
+workspace = "3"
+apps = ["WhatsApp", "Mail", "Proton Mail"]

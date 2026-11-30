@@ -18,7 +18,7 @@ One profile file generates an AeroSpace + SketchyBar desktop. Read `README.md` f
 
 ## Rules
 
-- This repo is public. No names, emails, home paths or machine-specific values in tracked files. Use `$HOME`. `profile.toml` and `build/` are gitignored; keep them that way.
+- This repo is public. No names, emails, home paths or machine-specific values in tracked files. Use `$HOME`. `profile.toml` and `build/` are gitignored; keep them that way. In the author's checkout `profile.toml` is a symlink to the tracked `profiles/main.toml`, so profile edits there show up in `git diff`.
 - Apps are written by name in the profile; `setup` resolves bundle ids. A name that cannot be resolved is skipped with a warning.
 - Keep it small: Python standard library only, no option without a user asking for it.
 

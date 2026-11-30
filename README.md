@@ -26,7 +26,7 @@ Edit `profile.toml`, then run:
 ./setup apply
 ```
 
-The profile holds your workspaces, keyboard shortcuts, floating apps and the optional features. Comments in the file explain each part. `profile.toml` is yours and is not committed.
+The profile holds your workspaces, keyboard shortcuts, floating apps and the optional features. Comments in the file explain each part. `profile.toml` is yours and is not committed. To keep yours in git, move it into `profiles/` and replace `profile.toml` with a symlink to it, as `profiles/main.toml` is here.
 
 The shortcut card (`?` in the bar) is built from the same shortcut list, so it always matches your bindings.
 
@@ -53,6 +53,8 @@ Open this folder in Claude Code or the Claude desktop app and say what you want,
 | --- | --- |
 | `profile.toml` | Your setup (not committed) |
 | `profiles/example.toml` | Starting point for a new profile |
+| `profiles/main.toml` | The author's own profile, as a second example |
+| `LICENSE` | MIT |
 | `setup` | Generator: `build` and `apply` |
 | `src/` | Templates, bar plugins and native helper sources |
 | `install.sh`, `Brewfile` | First-time install |
