@@ -8,7 +8,7 @@ A keyboard-driven macOS desktop, generated from one profile file:
 
 ## Install
 
-Needs an Apple silicon Mac, [Homebrew](https://brew.sh) and the Xcode command line tools (`xcode-select --install`).
+Needs an Apple silicon Mac and [Homebrew](https://brew.sh). The Homebrew installer also adds the Xcode command line tools, which build the bar's small native helpers.
 
 ```sh
 git clone <this repo> ~/code/mac-setup
@@ -43,9 +43,9 @@ Each is a section in the profile. Remove the section to turn the feature off.
 | `[game_mode]` | An external display | One workspace keeps the external display for games |
 | `[chat_layout]` | | A fixed order for three apps on one workspace |
 
-## Using Claude
+## Using a coding agent
 
-Open this folder in Claude Code or the Claude desktop app and say what you want, for example "add a workspace for music" or "make Caps Lock + S open Slack". `CLAUDE.md` tells it how the setup works.
+Open this folder in a coding agent such as Claude Code or Codex and say what you want, for example "add a workspace for music" or "make Caps Lock + S open Slack". `AGENTS.md` tells it how the setup works; `CLAUDE.md` links to it.
 
 ## Layout
 

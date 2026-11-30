@@ -3,7 +3,6 @@
 set -e
 cd "$(dirname "$0")"
 command -v brew >/dev/null || { echo "Install Homebrew first: https://brew.sh" >&2; exit 1; }
-xcode-select -p >/dev/null 2>&1 || { echo "Install the Xcode command line tools first: xcode-select --install" >&2; exit 1; }
 brew bundle
 [ -f profile.toml ] || { cp profiles/example.toml profile.toml; echo "Created profile.toml from the example. Edit it, then run ./setup apply."; }
 open -g -a AeroSpace
