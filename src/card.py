@@ -59,7 +59,7 @@ CSS = """\
 def caps(keys, covered):
     """AeroSpace notation to keycap labels, modifiers in macOS order."""
     parts = keys.split("-")
-    mods = [MODIFIERS[p] for p in MODIFIERS if p in parts]
+    mods = [symbol for name, symbol in MODIFIERS.items() if name in parts]
     out = []
     for p in (p for p in parts if p not in MODIFIERS):
         if p == "{n}":
@@ -68,7 +68,7 @@ def caps(keys, covered):
             out += ["←", "↑", "↓", "→"]
         else:
             out.append(KEYS.get(p, p.upper() if len(p) == 1 else p.capitalize()))
-    return [m for m in MODIFIERS.values() if m in mods] + out
+    return mods + out
 
 
 def kbds(labels):
