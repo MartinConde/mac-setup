@@ -2,6 +2,7 @@
 import json
 import subprocess
 import sys
+import time
 import uuid
 from urllib.parse import quote
 
@@ -57,7 +58,12 @@ def triggers(cfg, bundle_id):
 
 
 def apply(cfg, bundle_id):
+    # Delete every trigger this tool can create first, so removed keys and swipes do not linger.
+    names = [f"mac-setup: Caps Lock + {key.upper()}" for key in KEYCODES]
+    names += ["mac-setup: Caps Lock hyper key", "mac-setup: next workspace", "mac-setup: prev workspace"]
+    for name in names:
+        subprocess.run(["open", "-g", f"btt://delete_trigger/?uuid={trigger(name)['BTTUUID']}"], check=True)
+    time.sleep(1)  # BetterTouchTool handles URLs asynchronously; let the deletes land before adding.
     for t in triggers(cfg, bundle_id):
-        subprocess.run(["open", "-g", f"btt://delete_trigger/?uuid={t['BTTUUID']}"], check=True)
         subprocess.run(["open", "-g", f"btt://add_new_trigger/?json={quote(json.dumps(t), safe='')}"], check=True)
         print(f"BetterTouchTool: {t['BTTTriggerTypeDescription']}")

@@ -252,22 +252,32 @@ def apply(profile):
     build(profile)
     out = BUILD / "sketchybar"
     subprocess.run([str(SRC / "helpers" / "build.sh"), str(out / "helpers")], check=True)
+    (out / "assets").mkdir()
     subprocess.run([str(out / "helpers" / "bar_images"), str(out / "assets"), str(out / "labels.json")], check=True)
-    stamp = time.strftime("%Y%m%d-%H%M%S")
     home = Path.home()
     aerospace_toml, config = home / ".aerospace.toml", home / ".config" / "sketchybar"
+    backup = Path(f"{config}.backup")
     if aerospace_toml.exists():
-        shutil.copy2(aerospace_toml, f"{aerospace_toml}.backup-{stamp}")
+        shutil.copy2(aerospace_toml, f"{aerospace_toml}.backup")
     if config.exists():
         # Move rather than copy over, so files the build no longer makes do not linger.
-        config.rename(f"{config}.backup-{stamp}")
-        print(f"backed up to {config}.backup-{stamp}")
+        if backup.exists():
+            shutil.rmtree(backup)
+        config.rename(backup)
+        print(f"previous config kept in {backup}")
     shutil.copy(BUILD / "aerospace.toml", aerospace_toml)
     shutil.copytree(out, config, symlinks=True)
+    # The old menu helper keeps running from the moved directory and would answer every toggle a second time.
+    subprocess.run(["/usr/bin/pkill", "-x", "native_menu"])
+    for _ in range(30):
+        if subprocess.run(["/usr/bin/pgrep", "-xq", "native_menu"]).returncode:
+            break
+        time.sleep(0.1)
     subprocess.run(["/opt/homebrew/bin/aerospace", "reload-config"], check=True)
     subprocess.run(["/opt/homebrew/bin/sketchybar", "--reload"], check=True)
-    if "bettertouchtool" in profile:
-        btt.apply(profile["bettertouchtool"], bundle_id)
+    # Also runs without the profile section while BetterTouchTool is open, to remove triggers from an earlier apply.
+    if "bettertouchtool" in profile or not subprocess.run(["/usr/bin/pgrep", "-xq", "BetterTouchTool"]).returncode:
+        btt.apply(profile.get("bettertouchtool", {}), bundle_id)
 
 
 def main():
