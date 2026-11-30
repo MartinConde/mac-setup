@@ -10,11 +10,15 @@ sketchybar --default icon.drawing=off label.font="SF Pro:Medium:12.0" \
   padding_left=4 padding_right=4 background.drawing=off \
   background.height=24 background.corner_radius=5 background.color=0xff303733 background.drawing=off
 sketchybar --add event aerospace_workspace_change
-# Curve pieces preserve equal 3pt side / top gaps and overlap the body by 12pt.
-sketchybar --add item workspace_edge left \
-  --set workspace_edge width=12 padding_left=0 padding_right=0 label.drawing=off \
-    updates=off background.drawing=on background.height=32 background.color=0x00000000 \
-    background.image="$CONFIG_DIR/assets/edge-left.png" background.image.scale=0.5
+# The bar ends follow the screen corners and keep equal 3pt side / top gaps.
+# The Menus button is one image: corner curve, body and icon.
+sketchybar --add item app_menus left \
+  --set app_menus width=32 padding_left=0 padding_right=0 label.drawing=off updates=off \
+    background.drawing=on background.height=32 background.color=0x00000000 \
+    background.image="$CONFIG_DIR/assets/menus.png" background.image.scale=0.5 \
+    click_script="/usr/bin/open -g \"$CONFIG_DIR/helpers/SketchyBar Menus.app\""
+sketchybar --add item app_gap left \
+  --set app_gap width=16 label.drawing=off updates=off
 for sid in @@KEYS@@; do
   case "$sid" in
     @@TITLES@@
@@ -27,9 +31,7 @@ for sid in @@KEYS@@; do
     --set "space.$sid" icon.drawing=on icon="$sid" icon.font="SF Pro:Semibold:11.0" \
       icon.color=0xff91a397 icon.padding_left=10 icon.padding_right=0 \
       label="$title" label.padding_left=6 label.padding_right=10 drawing="$drawing" \
-      click_script="$click" updates=off \
-      background.image="$CONFIG_DIR/assets/workspace-first-$sid-active.png" \
-      background.image.scale=0.5 background.image.drawing=off
+      click_script="$click" updates=off
 
  done
 sketchybar --add bracket workspace_island '/space\..*/' \
@@ -43,13 +45,6 @@ sketchybar --add item workspace_sync left \
   --set workspace_sync drawing=off updates=on update_freq=5 \
     script="\"$CONFIG_DIR/plugins/workspace.sh\"" \
   --subscribe workspace_sync aerospace_workspace_change display_change space_change space_windows_change system_woke
-sketchybar --add item app_gap left \
-  --set app_gap width=16 label.drawing=off updates=off
-sketchybar --add item app_menus left \
-  --set app_menus label="Menus" label.padding_left=14 label.padding_right=14 updates=off \
-    background.drawing=on background.color=0xff111315 background.height=32 \
-    background.corner_radius=9 \
-    click_script="/usr/bin/open -g \"$CONFIG_DIR/helpers/SketchyBar Menus.app\""
 # Right-side items are added from the outside edge inward.
 sketchybar --add item clock_edge right \
   --set clock_edge width=12 padding_left=0 padding_right=0 label.drawing=off \

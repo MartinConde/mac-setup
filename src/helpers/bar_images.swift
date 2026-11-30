@@ -1,12 +1,11 @@
 import AppKit
 
 let arguments = CommandLine.arguments
-guard arguments.count == 3 else {
-    FileHandle.standardError.write("usage: bar_images <assets_dir> <labels.json>\n".data(using: .utf8)!)
+guard arguments.count == 2 else {
+    FileHandle.standardError.write("usage: bar_images <assets_dir>\n".data(using: .utf8)!)
     exit(2)
 }
 let output = arguments[1]
-let labels = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: URL(fileURLWithPath: arguments[2])))
 
 func bitmap(_ width: Int, _ height: Int) -> NSBitmapImageRep {
     NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
@@ -18,54 +17,43 @@ func write(_ rep: NSBitmapImageRep, _ name: String) throws {
     try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: output + "/" + name))
 }
 
-// SketchyBar sizes text as glyph-path width + 1.5, truncated; SF Pro is the system font.
-func textWidth(_ text: String, _ weight: NSFont.Weight, _ size: CGFloat) -> Int {
-    let string = NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: size, weight: weight)])
-    return Int(CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(string), .useGlyphPathBounds).width + 1.5)
-}
-
-for side in ["left", "right"] {
-    let rep = bitmap(48, 64)
-    NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-    let c = NSGraphicsContext.current!.cgContext
-    c.scaleBy(x: 2, y: 2)
-    if side == "right" { c.translateBy(x: 24, y: 0); c.scaleBy(x: -1, y: 1) }
-    c.setFillColor(CGColor(red: 17/255, green: 19/255, blue: 21/255, alpha: 1))
+// The outer bar ends follow the screen corner; r rounds the inner corners, 0 leaves them square.
+func cornerShape(_ c: CGContext, width w: CGFloat, radius r: CGFloat) {
+    c.setFillColor(CGColor(srgbRed: 17/255, green: 19/255, blue: 21/255, alpha: 1))
     c.move(to: CGPoint(x: 8, y: 0))
-    c.addLine(to: CGPoint(x: 24, y: 0))
-    c.addLine(to: CGPoint(x: 24, y: 32))
+    c.addLine(to: CGPoint(x: w - r, y: 0))
+    if r > 0 { c.addArc(tangent1End: CGPoint(x: w, y: 0), tangent2End: CGPoint(x: w, y: r), radius: r) }
+    c.addLine(to: CGPoint(x: w, y: 32 - r))
+    if r > 0 { c.addArc(tangent1End: CGPoint(x: w, y: 32), tangent2End: CGPoint(x: w - r, y: 32), radius: r) }
     c.addLine(to: CGPoint(x: 20, y: 32))
     c.addCurve(to: CGPoint(x: 0, y: 12), control1: CGPoint(x: 8.954, y: 32), control2: CGPoint(x: 0, y: 23.046))
     c.addLine(to: CGPoint(x: 0, y: 8))
     c.addCurve(to: CGPoint(x: 8, y: 0), control1: CGPoint(x: 0, y: 3.582), control2: CGPoint(x: 3.582, y: 0))
     c.closePath(); c.fillPath()
-    NSGraphicsContext.restoreGraphicsState()
-    try write(rep, "edge-" + side + ".png")
 }
 
-// Solid highlights have transparent cutouts, so no wrapper-colored patch can escape.
-for (key, label) in labels {
-    // Item width: icon.padding_left 10 + icon + label.padding_left 6 + label + label.padding_right 22.
-    let width = 10 + textWidth(key, .semibold, 11) + 6 + textWidth(label, .medium, 12) + 22
-    let w = CGFloat(width)
-    for (state, rgb) in [("active", [184.0, 208.0, 187.0]), ("dim", [53.0, 70.0, 61.0])] {
-        let rep = bitmap(width * 2, 48)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-        let c = NSGraphicsContext.current!.cgContext
-        c.scaleBy(x: 2, y: 2)
-        c.setFillColor(CGColor(red: rgb[0]/255, green: rgb[1]/255, blue: rgb[2]/255, alpha: 1))
-        c.move(to: CGPoint(x: 16, y: 24)); c.addLine(to: CGPoint(x: w-5, y: 24))
-        c.addCurve(to: CGPoint(x: w, y: 19), control1: CGPoint(x: w-2.239, y: 24), control2: CGPoint(x: w, y: 21.761))
-        c.addLine(to: CGPoint(x: w, y: 5))
-        c.addCurve(to: CGPoint(x: w-5, y: 0), control1: CGPoint(x: w, y: 2.239), control2: CGPoint(x: w-2.239, y: 0))
-        c.addLine(to: CGPoint(x: 4, y: 0))
-        c.addCurve(to: CGPoint(x: 0, y: 4), control1: CGPoint(x: 1.791, y: 0), control2: CGPoint(x: 0, y: 1.791))
-        c.addLine(to: CGPoint(x: 0, y: 8))
-        c.addCurve(to: CGPoint(x: 16, y: 24), control1: CGPoint(x: 0, y: 16.837), control2: CGPoint(x: 7.163, y: 24))
-        c.closePath(); c.fillPath()
-        NSGraphicsContext.restoreGraphicsState()
-        try write(rep, "workspace-first-" + key + "-" + state + ".png")
-    }
-}
+// Right end of the bar: a curve piece that overlaps the clock island by 12pt.
+let edge = bitmap(48, 64)
+NSGraphicsContext.saveGraphicsState()
+NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: edge)
+var c = NSGraphicsContext.current!.cgContext
+c.scaleBy(x: 2, y: 2)
+c.translateBy(x: 24, y: 0); c.scaleBy(x: -1, y: 1)
+cornerShape(c, width: 24, radius: 0)
+NSGraphicsContext.restoreGraphicsState()
+try write(edge, "edge-right.png")
+
+// Left end of the bar: the Menus button, with an SF Symbol in the bar's icon colour.
+let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
+    .applying(NSImage.SymbolConfiguration(paletteColors: [NSColor(srgbRed: 200/255, green: 204/255, blue: 202/255, alpha: 1)]))
+let symbol = NSImage(systemSymbolName: "line.3.horizontal", accessibilityDescription: nil)!.withSymbolConfiguration(config)!
+let menus = bitmap(64, 64)
+NSGraphicsContext.saveGraphicsState()
+NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: menus)
+c = NSGraphicsContext.current!.cgContext
+c.scaleBy(x: 2, y: 2)
+cornerShape(c, width: 32, radius: 9)
+symbol.draw(in: NSRect(x: 16 - symbol.size.width / 2, y: 16 - symbol.size.height / 2,
+                       width: symbol.size.width, height: symbol.size.height))
+NSGraphicsContext.restoreGraphicsState()
+try write(menus, "menus.png")

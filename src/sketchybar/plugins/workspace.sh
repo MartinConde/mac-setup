@@ -8,7 +8,6 @@ visible="$($AEROSPACE list-workspaces --monitor all --visible 2>/dev/null)" || e
 focused="$($AEROSPACE list-workspaces --focused 2>/dev/null)" || exit 0
 occupied="$($AEROSPACE list-workspaces --monitor all --empty no 2>/dev/null)" || exit 0
 set --
-seen_displays=","
 # Workspaces that show only while occupied or visible.
 when_used=" @@WHEN_USED@@ "
 for sid in @@KEYS@@; do
@@ -28,25 +27,9 @@ $sid
 "*) drawing=on ;; esac
       ;;
   esac
-  # Only the first visible workspace on each display gets the outer curve.
-  curved=off
-  if [ "$drawing" = on ]; then
-    case "$seen_displays" in
-      *",$display,"*) ;;
-      *) curved=on; seen_displays="${seen_displays}${display}," ;;
-    esac
-  fi
-  # Extend the leading highlight left while preserving its right edge and row spacing.
-  left_padding=4
-  label_right=10
-  if [ "$curved" = on ]; then
-    left_padding=-8
-    label_right=22
-  fi
   background=off
   color=0xffaab9af
   fill=0xff35463d
-  highlight=dim
   case "
 $visible
 " in *"
@@ -56,15 +39,9 @@ $sid
     background=on
     color=0xff18251d
     fill=0xffb8d0bb
-    highlight=active
-  fi
-  if [ "$curved" = on ]; then
-    fill=0x00000000
-    set -- "$@" --set "space.$sid" "background.image=$HOME/.config/sketchybar/assets/workspace-first-$sid-$highlight.png"
   fi
   set -- "$@" --set "space.$sid" "display=$display" "drawing=$drawing" \
-    "padding_left=$left_padding" "label.padding_right=$label_right" \
-    "background.color=$fill" "background.drawing=$background" "background.image.drawing=$curved" "label.color=$color" "icon.color=$color"
+    "background.color=$fill" "background.drawing=$background" "label.color=$color" "icon.color=$color"
 done
 [ "$#" -eq 0 ] || "$SKETCHYBAR" --animate tanh 10 "$@"
 

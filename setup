@@ -234,7 +234,6 @@ def sketchybar(profile, out):
     shutil.copy(plugins / "clock.sh", out / "plugins")
     for f in [out / "sketchybarrc", *(out / "plugins").iterdir()]:
         f.chmod(0o755)
-    (out / "labels.json").write_text(json.dumps({w["key"]: w["name"] for w in workspaces}, ensure_ascii=False, indent=1) + "\n")
 
 
 def build(profile):
@@ -253,7 +252,7 @@ def apply(profile):
     out = BUILD / "sketchybar"
     subprocess.run([str(SRC / "helpers" / "build.sh"), str(out / "helpers")], check=True)
     (out / "assets").mkdir()
-    subprocess.run([str(out / "helpers" / "bar_images"), str(out / "assets"), str(out / "labels.json")], check=True)
+    subprocess.run([str(out / "helpers" / "bar_images"), str(out / "assets")], check=True)
     home = Path.home()
     aerospace_toml, config = home / ".aerospace.toml", home / ".config" / "sketchybar"
     backup = Path(f"{config}.backup")
