@@ -22,9 +22,9 @@ note = "Everyday browsing"
 
 [[workspace]]
 key = "3"
-name = "Chat / Mail"
-note = "Proton Mail, Mail, WhatsApp"
-apps = ["Mail", "Proton Mail", "WhatsApp"]
+name = "Mail"
+note = "Proton Mail, Mail"
+apps = ["Mail", "Proton Mail"]
 display = "external"
 
 [[workspace]]
@@ -51,6 +51,13 @@ key = "7"
 name = "Game"
 note = "Steam and games, fullscreen"
 when_used = true
+display = "external"
+
+[[workspace]]
+key = "8"
+name = "Chat"
+note = "WhatsApp, Discord"
+apps = ["WhatsApp", "Discord"]
 display = "external"
 
 # Keyboard shortcuts. Each one becomes an AeroSpace binding and a row on the shortcut card.
@@ -164,9 +171,3 @@ app_keys = { z = "Zed", h = "Herdr", b = "Search", m = "Proton Mail", w = "Whats
 workspace = "7"
 launchers = ['^com\.valvesoftware\.steam']
 games = ["com.cdprojektred.cyberpunk.steam"]
-
-# Optional. Keeps three apps in a fixed left-to-right order on one workspace.
-# On the built-in display the first two stack.
-[chat_layout]
-workspace = "3"
-apps = ["WhatsApp", "Mail", "Proton Mail"]
