@@ -29,35 +29,30 @@ display = "external"
 
 [[workspace]]
 key = "4"
-name = "Test"
-note = "Browser comparisons"
-when_used = true
+name = "Chat"
+note = "WhatsApp, Discord"
+apps = ["WhatsApp", "Discord"]
 display = "external"
 
 [[workspace]]
 key = "5"
-name = "Utils"
-note = "Everything else"
+name = "Files"
+note = "Notes, Bloom"
+apps = ["Notes", "Bloom"]
 
 [[workspace]]
 key = "6"
-name = "Meet"
-note = "Call, project window, notes"
+name = "Design"
+note = "OpenPencil"
+apps = ["OpenPencil"]
 when_used = true
 display = "external"
 
 [[workspace]]
-key = "7"
+key = "9"
 name = "Game"
 note = "Steam and games, fullscreen"
 when_used = true
-display = "external"
-
-[[workspace]]
-key = "8"
-name = "Chat"
-note = "WhatsApp, Discord"
-apps = ["WhatsApp", "Discord"]
 display = "external"
 
 # Keyboard shortcuts. Each one becomes an AeroSpace binding and a row on the shortcut card.
@@ -168,6 +163,6 @@ app_keys = { z = "Zed", h = "Herdr", b = "Ardia", m = "Proton Mail", w = "WhatsA
 #   launchers  bundle-id patterns that open on the workspace
 #   games      bundle ids that open there fullscreen
 [game_mode]
-workspace = "7"
+workspace = "9"
 launchers = ['^com\.valvesoftware\.steam']
 games = ["com.cdprojektred.cyberpunk.steam"]
