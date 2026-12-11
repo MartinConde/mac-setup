@@ -162,7 +162,7 @@ run = "focus-monitor --wrap-around next"
 #   app_keys  hold Caps Lock and press the letter to jump to the app
 [bettertouchtool]
 swipe = true
-app_keys = { z = "Zed", h = "Herdr", b = "Search", m = "Proton Mail", w = "WhatsApp" }
+app_keys = { z = "Zed", h = "Herdr", b = "Ardia", m = "Proton Mail", w = "WhatsApp" }
 
 # Optional. One workspace keeps the external display for games; the others move to the built-in one.
 #   launchers  bundle-id patterns that open on the workspace
